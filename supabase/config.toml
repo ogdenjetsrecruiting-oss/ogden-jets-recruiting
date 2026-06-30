@@ -1,0 +1,10 @@
+# Minimal Supabase CLI config. Replace project_id after you create your project
+# and run `supabase link --project-ref <your-ref>`.
+project_id = "ogden-jets-crm"
+
+[functions.send-recruit-email]
+verify_jwt = false
+
+[functions.ingest-sms]
+# Auth is handled by the x-ingest-secret shared secret, not a Supabase JWT.
+verify_jwt = false
