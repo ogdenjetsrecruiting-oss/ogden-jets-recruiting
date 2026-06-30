@@ -1,6 +1,7 @@
 import { BrowserRouter, Routes, Route, Navigate, Link } from 'react-router-dom'
 import { useAuth, signOut } from './context/AuthContext'
 import Login from './components/auth/Login'
+import Dashboard from './components/Dashboard'
 import Directory from './components/Directory'
 import RecruitDetail from './components/RecruitDetail'
 import RecruitForm from './components/RecruitForm'
@@ -15,6 +16,9 @@ function Shell({ children }) {
           </Link>
           <nav className="flex items-center gap-4 text-sm">
             <Link to="/" className="hover:underline">
+              Dashboard
+            </Link>
+            <Link to="/directory" className="hover:underline">
               Directory
             </Link>
             <Link to="/recruits/new" className="hover:underline">
@@ -50,7 +54,8 @@ export default function App() {
     <BrowserRouter>
       <Shell>
         <Routes>
-          <Route path="/" element={<Directory />} />
+          <Route path="/" element={<Dashboard />} />
+          <Route path="/directory" element={<Directory />} />
           <Route path="/recruits/new" element={<RecruitForm />} />
           <Route path="/recruits/:id" element={<RecruitDetail />} />
           <Route path="/recruits/:id/edit" element={<RecruitForm />} />

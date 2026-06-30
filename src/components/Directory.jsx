@@ -1,21 +1,16 @@
 import { useEffect, useMemo, useState } from 'react'
-import { Link } from 'react-router-dom'
+import { Link, useSearchParams } from 'react-router-dom'
 import { supabase } from '../lib/supabaseClient'
 import { formatHeight, stepAverage } from '../lib/metrics'
-
-const STATUS_COLORS = {
-  Prospect: 'bg-gray-100 text-gray-700',
-  Evaluation: 'bg-blue-100 text-blue-700',
-  Offered: 'bg-amber-100 text-amber-800',
-  Committed: 'bg-green-100 text-green-700',
-  Cold: 'bg-red-100 text-red-700',
-}
+import { STATUS_COLORS } from '../lib/constants'
 
 export default function Directory() {
   const [recruits, setRecruits] = useState([])
   const [loading, setLoading] = useState(true)
   const [error, setError] = useState('')
   const [filter, setFilter] = useState('')
+  const [searchParams, setSearchParams] = useSearchParams()
+  const statusFilter = searchParams.get('status') ?? ''
 
   useEffect(() => {
     let active = true
@@ -36,11 +31,14 @@ export default function Directory() {
     }
   }, [])
 
-  // Real-time text filtering across name, school, position, status.
+  // Real-time text filtering across name, school, position, status,
+  // plus an optional status pre-filter from the ?status= query param.
   const filtered = useMemo(() => {
     const q = filter.trim().toLowerCase()
-    if (!q) return recruits
-    return recruits.filter((r) =>
+    let rows = recruits
+    if (statusFilter) rows = rows.filter((r) => r.recruiting_status === statusFilter)
+    if (!q) return rows
+    return rows.filter((r) =>
       [
         r.first_name,
         r.last_name,
@@ -53,14 +51,23 @@ export default function Directory() {
         .filter(Boolean)
         .some((field) => String(field).toLowerCase().includes(q))
     )
-  }, [recruits, filter])
+  }, [recruits, filter, statusFilter])
 
   return (
     <div>
       <div className="mb-4 flex items-center justify-between gap-4">
-        <h2 className="text-xl font-semibold text-gray-800">
+        <h2 className="flex items-center gap-2 text-xl font-semibold text-gray-800">
           Recruit Directory{' '}
           <span className="text-sm font-normal text-gray-500">({filtered.length})</span>
+          {statusFilter && (
+            <button
+              onClick={() => setSearchParams({})}
+              className="rounded-full bg-jets-green/10 px-2 py-0.5 text-xs font-medium text-jets-green hover:bg-jets-green/20"
+              title="Clear status filter"
+            >
+              {statusFilter} ✕
+            </button>
+          )}
         </h2>
         <input
           type="search"
