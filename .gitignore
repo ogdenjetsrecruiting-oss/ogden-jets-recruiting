@@ -19,3 +19,9 @@ supabase/.branches/
 .idea/
 .DS_Store
 *.log
+
+# claude-swarm (local test config)
+.claude/
+CLAUDE.md
+_swarm_src/
+claude-swarm.zip

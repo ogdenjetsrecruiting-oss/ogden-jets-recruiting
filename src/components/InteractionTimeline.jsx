@@ -3,9 +3,9 @@ import { supabase } from '../lib/supabaseClient'
 
 // Channel color flags (also defined in tailwind.config.js as channel.*).
 const CHANNEL_META = {
-  sms: { label: 'SMS', dot: 'bg-channel-sms', badge: 'bg-blue-100 text-blue-700' },
-  email: { label: 'Email', dot: 'bg-channel-email', badge: 'bg-violet-100 text-violet-700' },
-  call: { label: 'Call', dot: 'bg-channel-call', badge: 'bg-emerald-100 text-emerald-700' },
+  sms: { label: 'SMS', dot: 'bg-channel-sms', badge: 'bg-blue-500/20 text-blue-300' },
+  email: { label: 'Email', dot: 'bg-channel-email', badge: 'bg-violet-500/20 text-violet-300' },
+  call: { label: 'Call', dot: 'bg-channel-call', badge: 'bg-emerald-500/20 text-emerald-300' },
 }
 
 function formatWhen(ts) {
@@ -51,7 +51,7 @@ export default function InteractionTimeline({ recruitId, refreshKey }) {
         return (
           <li key={log.id} className="flex gap-3">
             <span className={`mt-1.5 h-3 w-3 flex-shrink-0 rounded-full ${meta.dot}`} />
-            <div className="flex-1 rounded-lg border border-gray-100 bg-white p-3 shadow-sm">
+            <div className="flex-1 rounded-lg border border-jets-border bg-jets-surface p-3 shadow-sm">
               <div className="mb-1 flex items-center justify-between">
                 <div className="flex items-center gap-2">
                   <span
@@ -66,10 +66,10 @@ export default function InteractionTimeline({ recruitId, refreshKey }) {
                 <span className="text-xs text-gray-400">{formatWhen(log.logged_at)}</span>
               </div>
               {log.subject && (
-                <p className="text-sm font-medium text-gray-800">{log.subject}</p>
+                <p className="text-sm font-medium text-jets-text">{log.subject}</p>
               )}
               {log.body && (
-                <p className="whitespace-pre-wrap text-sm text-gray-600">{log.body}</p>
+                <p className="whitespace-pre-wrap text-sm text-gray-300">{log.body}</p>
               )}
               {log.channel === 'call' && log.duration_seconds > 0 && (
                 <p className="mt-1 text-xs text-gray-400">

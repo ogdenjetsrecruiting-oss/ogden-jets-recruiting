@@ -1,0 +1,4 @@
+first_name,last_name,email,phone_number,high_school,state,class_year,position_category,position_primary,position_secondary,recruiting_status,height_inches,weight_lbs,gpa_cumulative
+Marcus,Reyes,marcus.reyes@example.com,+18015551234,Ogden High,UT,2026,Offense,QB,,Prospect,73,195,3.20
+Devin,Carter,devin.carter@example.com,+18015555678,Weber High,UT,2027,Defense,LB,DE,Evaluation,72,210,2.85
+Tyler,Nguyen,,,Bonneville High,UT,2026,Specialists,K,,Prospect,70,175,3.45

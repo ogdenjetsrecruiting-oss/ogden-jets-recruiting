@@ -54,6 +54,8 @@ const FIELD_GROUPS = [
       { key: 'act_composite', label: 'ACT', type: 'number' },
       { key: 'sat_total', label: 'SAT', type: 'number' },
       { key: 'ncaa_eligibility_id', label: 'NCAA Eligibility ID', type: 'text' },
+      { key: 'class_rank_percentile', label: 'Class Rank %ile (lower = better)', type: 'number', step: '0.1' },
+      { key: 'dual_enrollment_credits', label: 'Dual-Enrollment Credits', type: 'number' },
     ],
   },
   {
@@ -90,15 +92,17 @@ const EMPTY = {
   position_primary: 'QB',
   is_physically_verified: false,
   is_forty_laser: false,
+  physical_exam_cleared: false,
+  medical_waiver_signed: false,
   position_specific_stats: emptyStatsFor('QB'),
 }
 
 function Input({ field, value, onChange }) {
   return (
     <label className="block">
-      <span className="mb-1 block text-xs font-medium text-gray-600">
+      <span className="mb-1 block text-xs font-medium text-gray-300">
         {field.label}
-        {field.required && <span className="text-red-500"> *</span>}
+        {field.required && <span className="text-red-400"> *</span>}
       </span>
       <input
         type={field.type}
@@ -106,7 +110,7 @@ function Input({ field, value, onChange }) {
         required={field.required}
         value={value ?? ''}
         onChange={(e) => onChange(field.key, e.target.value)}
-        className="w-full rounded-md border border-gray-300 px-3 py-2 text-sm focus:border-jets-green focus:outline-none focus:ring-1 focus:ring-jets-green"
+        className="w-full rounded-md border border-jets-border bg-jets-navy px-3 py-2 text-sm text-jets-text placeholder-gray-500 focus:border-jets-teal focus:outline-none focus:ring-1 focus:ring-jets-teal"
       />
     </label>
   )
@@ -189,29 +193,31 @@ export default function RecruitForm() {
   if (loading) return <p className="text-gray-400">Loading…</p>
 
   const schema = POSITION_SCHEMAS[form.position_primary]
+  const selectClass =
+    'w-full rounded-md border border-jets-border bg-jets-navy px-3 py-2 text-sm text-jets-text focus:border-jets-teal focus:outline-none focus:ring-1 focus:ring-jets-teal'
 
   return (
     <form onSubmit={handleSubmit} className="space-y-6">
-      <h2 className="text-xl font-semibold text-gray-800">
+      <h2 className="text-xl font-semibold text-jets-text">
         {isEdit ? 'Edit Recruit' : 'Add Recruit'}
       </h2>
 
       {error && (
-        <div className="rounded-md bg-red-50 px-3 py-2 text-sm text-red-700">{error}</div>
+        <div className="rounded-md bg-red-500/10 px-3 py-2 text-sm text-red-400">{error}</div>
       )}
 
       {/* Position + status selects */}
-      <section className="rounded-lg border border-gray-200 bg-white p-4">
-        <h3 className="mb-3 text-sm font-semibold uppercase tracking-wide text-gray-500">
+      <section className="rounded-lg border border-jets-border bg-jets-surface p-4">
+        <h3 className="mb-3 text-sm font-semibold uppercase tracking-wide text-gray-400">
           Classification
         </h3>
         <div className="grid grid-cols-2 gap-4 sm:grid-cols-4">
           <label className="block">
-            <span className="mb-1 block text-xs font-medium text-gray-600">Category</span>
+            <span className="mb-1 block text-xs font-medium text-gray-300">Category</span>
             <select
               value={form.position_category}
               onChange={(e) => setField('position_category', e.target.value)}
-              className="w-full rounded-md border border-gray-300 px-3 py-2 text-sm"
+              className={selectClass}
             >
               {CATEGORY_OPTIONS.map((o) => (
                 <option key={o}>{o}</option>
@@ -219,11 +225,11 @@ export default function RecruitForm() {
             </select>
           </label>
           <label className="block">
-            <span className="mb-1 block text-xs font-medium text-gray-600">Primary Position</span>
+            <span className="mb-1 block text-xs font-medium text-gray-300">Primary Position</span>
             <select
               value={form.position_primary}
               onChange={(e) => setPosition(e.target.value)}
-              className="w-full rounded-md border border-gray-300 px-3 py-2 text-sm"
+              className={selectClass}
             >
               {POSITION_SCHEMA_KEYS.map((k) => (
                 <option key={k} value={k}>
@@ -233,20 +239,20 @@ export default function RecruitForm() {
             </select>
           </label>
           <label className="block">
-            <span className="mb-1 block text-xs font-medium text-gray-600">Secondary</span>
+            <span className="mb-1 block text-xs font-medium text-gray-300">Secondary</span>
             <input
               type="text"
               value={form.position_secondary ?? ''}
               onChange={(e) => setField('position_secondary', e.target.value)}
-              className="w-full rounded-md border border-gray-300 px-3 py-2 text-sm"
+              className={selectClass}
             />
           </label>
           <label className="block">
-            <span className="mb-1 block text-xs font-medium text-gray-600">Status</span>
+            <span className="mb-1 block text-xs font-medium text-gray-300">Status</span>
             <select
               value={form.recruiting_status}
               onChange={(e) => setField('recruiting_status', e.target.value)}
-              className="w-full rounded-md border border-gray-300 px-3 py-2 text-sm"
+              className={selectClass}
             >
               {STATUS_OPTIONS.map((o) => (
                 <option key={o}>{o}</option>
@@ -255,7 +261,7 @@ export default function RecruitForm() {
           </label>
         </div>
         <div className="mt-3 flex gap-6">
-          <label className="flex items-center gap-2 text-sm text-gray-700">
+          <label className="flex items-center gap-2 text-sm text-gray-300">
             <input
               type="checkbox"
               checked={form.is_physically_verified}
@@ -263,7 +269,7 @@ export default function RecruitForm() {
             />
             Physically Verified
           </label>
-          <label className="flex items-center gap-2 text-sm text-gray-700">
+          <label className="flex items-center gap-2 text-sm text-gray-300">
             <input
               type="checkbox"
               checked={form.is_forty_laser}
@@ -271,13 +277,29 @@ export default function RecruitForm() {
             />
             40 is Laser-Timed
           </label>
+          <label className="flex items-center gap-2 text-sm text-gray-300">
+            <input
+              type="checkbox"
+              checked={form.physical_exam_cleared}
+              onChange={(e) => setField('physical_exam_cleared', e.target.checked)}
+            />
+            Physical Exam Cleared
+          </label>
+          <label className="flex items-center gap-2 text-sm text-gray-300">
+            <input
+              type="checkbox"
+              checked={form.medical_waiver_signed}
+              onChange={(e) => setField('medical_waiver_signed', e.target.checked)}
+            />
+            Medical Waiver Signed
+          </label>
         </div>
       </section>
 
       {/* Generic scalar groups */}
       {FIELD_GROUPS.map((group) => (
-        <section key={group.title} className="rounded-lg border border-gray-200 bg-white p-4">
-          <h3 className="mb-3 text-sm font-semibold uppercase tracking-wide text-gray-500">
+        <section key={group.title} className="rounded-lg border border-jets-border bg-jets-surface p-4">
+          <h3 className="mb-3 text-sm font-semibold uppercase tracking-wide text-gray-400">
             {group.title}
           </h3>
           <div className="grid grid-cols-2 gap-4 sm:grid-cols-4">
@@ -289,33 +311,33 @@ export default function RecruitForm() {
       ))}
 
       {/* Scouting notes */}
-      <section className="rounded-lg border border-gray-200 bg-white p-4">
-        <h3 className="mb-3 text-sm font-semibold uppercase tracking-wide text-gray-500">
+      <section className="rounded-lg border border-jets-border bg-jets-surface p-4">
+        <h3 className="mb-3 text-sm font-semibold uppercase tracking-wide text-gray-400">
           Scouting Notes
         </h3>
         <textarea
           rows={4}
           value={form.scouting_notes ?? ''}
           onChange={(e) => setField('scouting_notes', e.target.value)}
-          className="w-full rounded-md border border-gray-300 px-3 py-2 text-sm"
+          className={selectClass}
         />
       </section>
 
       {/* Position-specific JSONB */}
       {schema && (
-        <section className="rounded-lg border border-gray-200 bg-white p-4">
-          <h3 className="mb-3 text-sm font-semibold uppercase tracking-wide text-gray-500">
+        <section className="rounded-lg border border-jets-border bg-jets-surface p-4">
+          <h3 className="mb-3 text-sm font-semibold uppercase tracking-wide text-gray-400">
             {schema.label} Metrics
           </h3>
           <div className="grid grid-cols-2 gap-4 sm:grid-cols-4">
             {schema.fields.map((f) => (
               <label key={f.key} className="block">
-                <span className="mb-1 block text-xs font-medium text-gray-600">{f.label}</span>
+                <span className="mb-1 block text-xs font-medium text-gray-300">{f.label}</span>
                 {f.type === 'select' ? (
                   <select
                     value={form.position_specific_stats?.[f.key] ?? ''}
                     onChange={(e) => setStat(f.key, e.target.value)}
-                    className="w-full rounded-md border border-gray-300 px-3 py-2 text-sm"
+                    className={selectClass}
                   >
                     <option value="">—</option>
                     {f.options.map((o) => (
@@ -327,7 +349,7 @@ export default function RecruitForm() {
                     type={f.type}
                     value={form.position_specific_stats?.[f.key] ?? ''}
                     onChange={(e) => setStat(f.key, e.target.value)}
-                    className="w-full rounded-md border border-gray-300 px-3 py-2 text-sm"
+                    className={selectClass}
                   />
                 )}
               </label>
@@ -340,14 +362,14 @@ export default function RecruitForm() {
         <button
           type="submit"
           disabled={saving}
-          className="rounded-md bg-jets-green px-6 py-2 font-semibold text-white hover:bg-emerald-700 disabled:opacity-60"
+          className="rounded-md bg-jets-teal px-6 py-2 font-semibold text-jets-navy hover:opacity-90 disabled:opacity-60"
         >
           {saving ? 'Saving…' : isEdit ? 'Save Changes' : 'Create Recruit'}
         </button>
         <button
           type="button"
           onClick={() => navigate(-1)}
-          className="rounded-md border border-gray-300 px-6 py-2 text-gray-600 hover:bg-gray-50"
+          className="rounded-md border border-jets-border px-6 py-2 text-gray-300 hover:bg-jets-navy"
         >
           Cancel
         </button>

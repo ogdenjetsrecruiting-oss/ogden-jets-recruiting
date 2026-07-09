@@ -2,15 +2,17 @@ import { useEffect, useState } from 'react'
 import { useParams, Link, useNavigate } from 'react-router-dom'
 import { supabase } from '../lib/supabaseClient'
 import { bmi, bmiCategory, formatHeight, stepAverage } from '../lib/metrics'
+import { eligibilityEstimate, eligibilityDisplay } from '../lib/eligibility'
 import { POSITION_SCHEMAS } from '../data/positionSchemas'
 import InteractionTimeline from './InteractionTimeline'
 import EmailComposer from './EmailComposer'
+import CollegeTargets from './CollegeTargets'
 
 function Stat({ label, value }) {
   return (
-    <div className="rounded-lg border border-gray-100 bg-white p-3 shadow-sm">
+    <div className="rounded-lg border border-jets-border bg-jets-surface p-3 shadow-sm">
       <p className="text-xs uppercase tracking-wide text-gray-400">{label}</p>
-      <p className="text-lg font-semibold text-gray-800">{value ?? '—'}</p>
+      <p className="text-lg font-semibold text-jets-text">{value ?? '—'}</p>
     </div>
   )
 }
@@ -40,14 +42,14 @@ function CallLogger({ recruit, onLogged }) {
   }
 
   return (
-    <form onSubmit={logCall} className="space-y-2 rounded-lg border border-gray-200 bg-white p-4">
-      <p className="text-sm font-medium text-gray-700">Log a Call</p>
+    <form onSubmit={logCall} className="space-y-2 rounded-lg border border-jets-border bg-jets-surface p-4">
+      <p className="text-sm font-medium text-gray-300">Log a Call</p>
       <textarea
         rows={3}
         value={notes}
         onChange={(e) => setNotes(e.target.value)}
         placeholder="Call notes…"
-        className="w-full rounded-md border border-gray-300 px-3 py-2 text-sm focus:border-jets-green focus:outline-none focus:ring-1 focus:ring-jets-green"
+        className="w-full rounded-md border border-jets-border bg-jets-navy px-3 py-2 text-sm text-jets-text placeholder-gray-500 focus:border-jets-teal focus:outline-none focus:ring-1 focus:ring-jets-teal"
       />
       <div className="flex items-center gap-3">
         <input
@@ -57,7 +59,7 @@ function CallLogger({ recruit, onLogged }) {
           value={minutes}
           onChange={(e) => setMinutes(e.target.value)}
           placeholder="Minutes"
-          className="w-28 rounded-md border border-gray-300 px-3 py-2 text-sm"
+          className="w-28 rounded-md border border-jets-border bg-jets-navy px-3 py-2 text-sm text-jets-text placeholder-gray-500"
         />
         <button
           type="submit"
@@ -102,11 +104,13 @@ export default function RecruitDetail() {
   const bumpTimeline = () => setRefreshKey((k) => k + 1)
 
   if (loading) return <p className="text-gray-400">Loading…</p>
-  if (error) return <p className="text-red-600">{error}</p>
+  if (error) return <p className="text-red-400">{error}</p>
   if (!recruit) return <p className="text-gray-400">Recruit not found.</p>
 
   const bmiValue = bmi(recruit.weight_lbs, recruit.height_inches)
   const step = stepAverage(recruit)
+  const eligibilityResult = eligibilityEstimate(recruit)
+  const eligibility = eligibilityDisplay(eligibilityResult)
   const schema = POSITION_SCHEMAS[recruit.position_primary]
   const stats = recruit.position_specific_stats ?? {}
 
@@ -114,10 +118,10 @@ export default function RecruitDetail() {
     <div className="space-y-6">
       <div className="flex items-start justify-between">
         <div>
-          <h2 className="text-2xl font-bold text-gray-800">
+          <h2 className="text-2xl font-bold text-jets-text">
             {recruit.first_name} {recruit.last_name}
           </h2>
-          <p className="text-gray-500">
+          <p className="text-gray-400">
             {recruit.position_primary}
             {recruit.position_secondary ? ` / ${recruit.position_secondary}` : ''} ·{' '}
             {recruit.high_school} · Class of {recruit.class_year}
@@ -125,7 +129,7 @@ export default function RecruitDetail() {
         </div>
         <Link
           to={`/recruits/${recruit.id}/edit`}
-          className="rounded-md border border-jets-green px-4 py-2 text-sm font-medium text-jets-green hover:bg-emerald-50"
+          className="rounded-md border border-jets-teal px-4 py-2 text-sm font-medium text-jets-teal hover:bg-jets-teal/10"
         >
           Edit
         </Link>
@@ -133,7 +137,7 @@ export default function RecruitDetail() {
 
       {/* Physical + derived indicators */}
       <section>
-        <h3 className="mb-2 text-sm font-semibold uppercase tracking-wide text-gray-500">
+        <h3 className="mb-2 text-sm font-semibold uppercase tracking-wide text-gray-400">
           Kinanthropometrics
         </h3>
         <div className="grid grid-cols-2 gap-3 sm:grid-cols-4">
@@ -149,14 +153,14 @@ export default function RecruitDetail() {
 
       {/* Combine */}
       <section>
-        <h3 className="mb-2 text-sm font-semibold uppercase tracking-wide text-gray-500">
+        <h3 className="mb-2 text-sm font-semibold uppercase tracking-wide text-gray-400">
           Combine{' '}
           {recruit.is_physically_verified ? (
-            <span className="ml-2 rounded bg-emerald-100 px-2 py-0.5 text-xs text-emerald-700">
+            <span className="ml-2 rounded bg-emerald-500/20 px-2 py-0.5 text-xs text-emerald-300">
               Verified
             </span>
           ) : (
-            <span className="ml-2 rounded bg-gray-100 px-2 py-0.5 text-xs text-gray-500">
+            <span className="ml-2 rounded bg-gray-500/20 px-2 py-0.5 text-xs text-gray-300">
               Self-Reported
             </span>
           )}
@@ -174,12 +178,32 @@ export default function RecruitDetail() {
           <Stat label="Squat" value={recruit.squat_lbs ? `${recruit.squat_lbs} lbs` : null} />
           <Stat label="Power Clean" value={recruit.power_clean_lbs ? `${recruit.power_clean_lbs} lbs` : null} />
         </div>
+        <div className="mt-3 flex flex-wrap gap-2">
+          {recruit.physical_exam_cleared ? (
+            <span className="rounded bg-emerald-500/20 px-2 py-0.5 text-xs text-emerald-300">
+              Physical ✓
+            </span>
+          ) : (
+            <span className="rounded bg-gray-500/20 px-2 py-0.5 text-xs text-gray-300">
+              Physical: pending
+            </span>
+          )}
+          {recruit.medical_waiver_signed ? (
+            <span className="rounded bg-emerald-500/20 px-2 py-0.5 text-xs text-emerald-300">
+              Medical Waiver ✓
+            </span>
+          ) : (
+            <span className="rounded bg-gray-500/20 px-2 py-0.5 text-xs text-gray-300">
+              Medical Waiver: pending
+            </span>
+          )}
+        </div>
       </section>
 
       {/* Academics */}
       <section>
-        <h3 className="mb-2 text-sm font-semibold uppercase tracking-wide text-gray-500">
-          Academics (NCAA)
+        <h3 className="mb-2 text-sm font-semibold uppercase tracking-wide text-gray-400">
+          Academics
         </h3>
         <div className="grid grid-cols-2 gap-3 sm:grid-cols-4">
           <Stat label="GPA (Cumulative)" value={recruit.gpa_cumulative} />
@@ -187,12 +211,25 @@ export default function RecruitDetail() {
           <Stat label="ACT" value={recruit.act_composite} />
           <Stat label="SAT" value={recruit.sat_total} />
           <Stat label="Eligibility ID" value={recruit.ncaa_eligibility_id} />
+          <Stat label="Class Rank %ile" value={recruit.class_rank_percentile} />
+          <Stat label="Dual-Enrollment Credits" value={recruit.dual_enrollment_credits} />
+        </div>
+
+        <div className="mt-4 rounded-lg border border-jets-border bg-jets-surface p-3 shadow-sm">
+          <p className="mb-2 text-xs uppercase tracking-wide text-gray-400">Eligibility Estimate</p>
+          <span className={`inline-block rounded px-2 py-1 text-sm font-medium ${eligibility.badgeClass}`}>
+            {eligibility.label}
+          </span>
+          <p className="mt-2 text-sm text-gray-300">{eligibility.explanation}</p>
+          <p className="mt-2 text-xs italic text-gray-500">
+            Informational estimate, not an official eligibility determination.
+          </p>
         </div>
       </section>
 
       {/* S.T.E.P. */}
       <section>
-        <h3 className="mb-2 text-sm font-semibold uppercase tracking-wide text-gray-500">
+        <h3 className="mb-2 text-sm font-semibold uppercase tracking-wide text-gray-400">
           S.T.E.P. Scouting Grades {step != null && <span className="text-gray-400">· avg {step}</span>}
         </h3>
         <div className="grid grid-cols-2 gap-3 sm:grid-cols-4">
@@ -202,7 +239,7 @@ export default function RecruitDetail() {
           <Stat label="Presence" value={recruit.step_presence_grade} />
         </div>
         {recruit.scouting_notes && (
-          <p className="mt-3 whitespace-pre-wrap rounded-lg bg-white p-3 text-sm text-gray-600 shadow-sm">
+          <p className="mt-3 whitespace-pre-wrap rounded-lg border border-jets-border bg-jets-surface p-3 text-sm text-gray-300 shadow-sm">
             {recruit.scouting_notes}
           </p>
         )}
@@ -211,7 +248,7 @@ export default function RecruitDetail() {
       {/* Position-specific JSONB */}
       {schema && Object.keys(stats).length > 0 && (
         <section>
-          <h3 className="mb-2 text-sm font-semibold uppercase tracking-wide text-gray-500">
+          <h3 className="mb-2 text-sm font-semibold uppercase tracking-wide text-gray-400">
             {schema.label} Metrics
           </h3>
           <div className="grid grid-cols-2 gap-3 sm:grid-cols-4">
@@ -226,38 +263,46 @@ export default function RecruitDetail() {
       {(recruit.hudl_profile_url || recruit.scouting_video_link || recruit.twitter_x_handle || recruit.instagram_handle) && (
         <section className="flex flex-wrap gap-3 text-sm">
           {recruit.hudl_profile_url && (
-            <a href={recruit.hudl_profile_url} target="_blank" rel="noreferrer" className="text-jets-green underline">
+            <a href={recruit.hudl_profile_url} target="_blank" rel="noreferrer" className="text-jets-teal underline">
               Hudl
             </a>
           )}
           {recruit.scouting_video_link && (
-            <a href={recruit.scouting_video_link} target="_blank" rel="noreferrer" className="text-jets-green underline">
+            <a href={recruit.scouting_video_link} target="_blank" rel="noreferrer" className="text-jets-teal underline">
               Highlight Video
             </a>
           )}
-          {recruit.twitter_x_handle && <span className="text-gray-500">𝕏 {recruit.twitter_x_handle}</span>}
-          {recruit.instagram_handle && <span className="text-gray-500">IG {recruit.instagram_handle}</span>}
+          {recruit.twitter_x_handle && <span className="text-gray-400">𝕏 {recruit.twitter_x_handle}</span>}
+          {recruit.instagram_handle && <span className="text-gray-400">IG {recruit.instagram_handle}</span>}
         </section>
       )}
+
+      {/* College Interest */}
+      <section>
+        <h3 className="mb-2 text-sm font-semibold uppercase tracking-wide text-gray-400">
+          College Interest
+        </h3>
+        <CollegeTargets recruitId={recruit.id} />
+      </section>
 
       {/* Communications */}
       <section className="grid gap-6 lg:grid-cols-2">
         <div className="space-y-4">
-          <h3 className="text-sm font-semibold uppercase tracking-wide text-gray-500">
+          <h3 className="text-sm font-semibold uppercase tracking-wide text-gray-400">
             Outreach
           </h3>
           <EmailComposer recruit={recruit} onSent={bumpTimeline} />
           <CallLogger recruit={recruit} onLogged={bumpTimeline} />
         </div>
         <div>
-          <h3 className="mb-2 text-sm font-semibold uppercase tracking-wide text-gray-500">
+          <h3 className="mb-2 text-sm font-semibold uppercase tracking-wide text-gray-400">
             Interaction Timeline
           </h3>
           <InteractionTimeline recruitId={recruit.id} refreshKey={refreshKey} />
         </div>
       </section>
 
-      <button onClick={() => navigate('/')} className="text-sm text-gray-500 hover:underline">
+      <button onClick={() => navigate('/')} className="text-sm text-gray-400 hover:text-jets-teal hover:underline">
         ← Back to directory
       </button>
     </div>

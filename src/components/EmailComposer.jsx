@@ -49,7 +49,7 @@ export default function EmailComposer({ recruit, onSent }) {
 
   if (!recruit.email) {
     return (
-      <p className="text-sm text-gray-400">No email on file — add one to send messages.</p>
+      <p className="text-sm text-gray-500">No email on file — add one to send messages.</p>
     )
   }
 
@@ -65,9 +65,9 @@ export default function EmailComposer({ recruit, onSent }) {
   }
 
   return (
-    <form onSubmit={handleSend} className="space-y-3 rounded-lg border border-gray-200 bg-white p-4">
-      <p className="text-sm text-gray-500">
-        To: <span className="font-medium text-gray-700">{recruit.email}</span>
+    <form onSubmit={handleSend} className="space-y-3 rounded-lg border border-jets-border bg-jets-surface p-4">
+      <p className="text-sm text-gray-400">
+        To: <span className="font-medium text-gray-300">{recruit.email}</span>
       </p>
       <input
         type="text"
@@ -75,7 +75,7 @@ export default function EmailComposer({ recruit, onSent }) {
         value={subject}
         onChange={(e) => setSubject(e.target.value)}
         placeholder="Subject"
-        className="w-full rounded-md border border-gray-300 px-3 py-2 text-sm focus:border-jets-green focus:outline-none focus:ring-1 focus:ring-jets-green"
+        className="w-full rounded-md border border-jets-border bg-jets-navy px-3 py-2 text-sm text-jets-text placeholder-gray-500 focus:border-jets-teal focus:outline-none focus:ring-1 focus:ring-jets-teal"
       />
       <textarea
         required
@@ -83,26 +83,26 @@ export default function EmailComposer({ recruit, onSent }) {
         value={body}
         onChange={(e) => setBody(e.target.value)}
         placeholder="Message…"
-        className="w-full rounded-md border border-gray-300 px-3 py-2 text-sm focus:border-jets-green focus:outline-none focus:ring-1 focus:ring-jets-green"
+        className="w-full rounded-md border border-jets-border bg-jets-navy px-3 py-2 text-sm text-jets-text placeholder-gray-500 focus:border-jets-teal focus:outline-none focus:ring-1 focus:ring-jets-teal"
       />
       <div className="flex items-center gap-3">
         <button
           type="submit"
           disabled={status === 'sending'}
-          className="rounded-md bg-jets-green px-4 py-2 text-sm font-semibold text-white hover:bg-emerald-700 disabled:opacity-60"
+          className="rounded-md bg-jets-teal px-4 py-2 text-sm font-semibold text-jets-navy hover:opacity-90 disabled:opacity-60"
         >
           {status === 'sending' ? 'Sending…' : 'Send'}
         </button>
         <button
           type="button"
           onClick={() => setOpen(false)}
-          className="text-sm text-gray-500 hover:underline"
+          className="text-sm text-gray-400 hover:underline"
         >
           Cancel
         </button>
-        {status === 'sent' && <span className="text-sm text-green-600">Sent ✓</span>}
+        {status === 'sent' && <span className="text-sm text-emerald-400">Sent ✓</span>}
         {status && status !== 'sending' && status !== 'sent' && (
-          <span className="text-sm text-red-600">{status}</span>
+          <span className="text-sm text-red-400">{status}</span>
         )}
       </div>
     </form>

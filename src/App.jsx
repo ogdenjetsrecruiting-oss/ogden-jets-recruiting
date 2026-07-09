@@ -8,23 +8,28 @@ import RecruitForm from './components/RecruitForm'
 
 function Shell({ children }) {
   return (
-    <div className="min-h-screen">
-      <header className="bg-jets-green text-white shadow">
-        <div className="mx-auto flex max-w-6xl items-center justify-between px-4 py-3">
-          <Link to="/" className="text-lg font-bold tracking-tight">
-            Ogden Jets <span className="font-normal text-jets-gold">Recruiting</span>
+    <div className="min-h-screen bg-jets-navy">
+      <header className="border-b border-jets-border bg-jets-surface text-jets-text shadow">
+        <div className="mx-auto flex max-w-6xl flex-wrap items-center justify-between gap-2 px-4 py-3">
+          <Link to="/" className="flex flex-col leading-tight">
+            <span className="text-lg font-bold tracking-tight text-jets-text">
+              Ogden Jets <span className="font-normal text-jets-teal">Recruiting</span>
+            </span>
+            <span className="text-[11px] uppercase tracking-wide text-gray-400">
+              Football · Education · Life Skills
+            </span>
           </Link>
           <nav className="flex items-center gap-4 text-sm">
-            <Link to="/" className="hover:underline">
+            <Link to="/" className="hover:text-jets-teal hover:underline">
               Dashboard
             </Link>
-            <Link to="/directory" className="hover:underline">
+            <Link to="/directory" className="hover:text-jets-teal hover:underline">
               Directory
             </Link>
-            <Link to="/recruits/new" className="hover:underline">
+            <Link to="/recruits/new" className="hover:text-jets-teal hover:underline">
               + Add Recruit
             </Link>
-            <button onClick={signOut} className="rounded bg-jets-dark px-3 py-1 hover:opacity-90">
+            <button onClick={signOut} className="rounded bg-jets-navy px-3 py-1 text-jets-text hover:opacity-90">
               Sign Out
             </button>
           </nav>
@@ -40,7 +45,7 @@ export default function App() {
 
   if (loading) {
     return (
-      <div className="flex min-h-screen items-center justify-center text-gray-500">
+      <div className="flex min-h-screen items-center justify-center bg-jets-navy text-gray-400">
         Loading…
       </div>
     )
